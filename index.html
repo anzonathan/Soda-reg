@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UCU Software Engineering Chapter Registration | Soda Registration (Dark Mode)</title>
+    <!-- Load Tailwind CSS and Inter font -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'coca-red': '#C30018', /* Deep, classic Coke Red */
+                        'coca-silver': '#F0F0F0', /* Light silver/white accent */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Load Three.js for 3D graphics -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        /* Custom styles for Dark Mode, Technical Red/Black theme, and 3D effect */
+        body {
+            font-family: 'Inter', 'sans-serif';
+            background-color: #1a1a1a; /* Dark background */
+            color: #ffffff; /* Default text color set to white */
+            position: relative;
+            /* FIX: Removed 'overflow: hidden;' to allow scrolling when content exceeds viewport height */
+        }
+        #fizzCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none; /* Allows clicks to pass through to the main body */
+        }
+        .form-container {
+            position: relative;
+            z-index: 10; /* Ensure form is above the 3D canvas */
+        }
+        /* Style for the select dropdown arrow */
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='white'%3e%3cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clip-rule='evenodd' /%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+            background-size: 1.5em;
+            padding-right: 2.5rem !important; /* Make room for the custom arrow */
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 sm:p-8">
+
+    <!-- 3D Fizz Canvas (Three.js) -->
+    <canvas id="fizzCanvas"></canvas>
+
+    <div class="form-container w-full max-w-lg bg-gray-800 p-6 sm:p-8 rounded-2xl shadow-2xl border-4 border-coca-red transform hover:scale-[1.005] transition duration-300">
+
+        <!-- Header - Soda Theme (ID added for toggling visibility) -->
+        <header class="text-center mb-8" id="formHeader">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-coca-red tracking-tight">
+                Soda Registration
+            </h1>
+            <p class="text-gray-200 mt-2 text-xl font-serif font-bold italic">
+                UCU SE Chapter
+            </p>
+        </header>
+        
+        <!-- Success Message (Initially hidden) -->
+        <div id="successMessage" class="hidden text-center py-12 px-4">
+            <svg class="w-20 h-20 text-green-400 mx-auto mb-4 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <h2 class="text-3xl font-extrabold text-white mb-2">Registration Successful!</h2>
+            <p class="text-gray-300 mb-6">Your details have been submitted to the UCU SE Chapter.</p>
+            <button id="newRegistrationButton" class="bg-coca-red text-white font-bold py-2 px-6 rounded-xl hover:bg-red-700 transition duration-150 transform hover:scale-105">
+                Register Another
+            </button>
+        </div>
+
+
+        <!-- Google Form Submission Form (target changed, ID added for toggling visibility) -->
+        <form action="https://docs.google.com/forms/d/e/1FAIpQLScniYqtokh5uQ2DbZbxkXlifAG21Sd4HHVyNUjn3CUPabjf8Q/formResponse"
+              target="hidden-iframe" 
+              id="registrationForm" 
+              method="POST"
+              class="space-y-6">
+
+            <!-- Field 1: Names (entry.771046842) -->
+            <fieldset>
+                <label for="names" class="block text-sm font-bold text-gray-200 mb-1">Names</label>
+                <div class="form-group">
+                    <input id="names" type="text" name="entry.771046842" placeholder="Full Name" required
+                           class="w-full px-4 py-3 border-2 border-gray-600 rounded-xl bg-gray-700 text-white placeholder:text-gray-400 focus:ring-coca-red focus:border-coca-red transition duration-150">
+                </div>
+            </fieldset>
+
+            <!-- Field 2: Gender (entry.1566853598) - NEW SELECT FIELD -->
+            <fieldset>
+                <label for="gender" class="block text-sm font-bold text-gray-200 mb-1">Gender</label>
+                <div class="form-group">
+                    <select id="gender" name="entry.1566853598" required
+                           class="w-full px-4 py-3 border-2 border-gray-600 rounded-xl bg-gray-700 text-white focus:ring-coca-red focus:border-coca-red transition duration-150">
+                        <option value="" disabled selected>Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                        <option value="Prefer not to say">Prefer not to say</option>
+                    </select>
+                </div>
+            </fieldset>
+
+
+            <!-- Field 3: Course (entry.1038502198) -->
+            <fieldset>
+                <label for="course" class="block text-sm font-bold text-gray-200 mb-1">Course</label>
+                <div class="form-group">
+                    <input id="course" type="text" name="entry.1038502198" placeholder="e.g., BSc Software Engineering" required
+                           class="w-full px-4 py-3 border-2 border-gray-600 rounded-xl bg-gray-700 text-white placeholder:text-gray-400 focus:ring-coca-red focus:border-coca-red transition duration-150">
+                </div>
+            </fieldset>
+            
+            <!-- Field 4: Phone No. (entry.626207552) -->
+            <fieldset>
+                <label for="phone" class="block text-sm font-bold text-gray-200 mb-1">Phone No.</label>
+                <div class="form-group">
+                    <input id="phone" type="text" name="entry.626207552" placeholder="e.g., +256 700 123456" required
+                           class="w-full px-4 py-3 border-2 border-gray-600 rounded-xl bg-gray-700 text-white placeholder:text-gray-400 focus:ring-coca-red focus:border-coca-red transition duration-150">
+                </div>
+            </fieldset>
+
+
+            <!-- Field 5: Year of Study (entry.852834309) - SELECT FIELD -->
+            <fieldset>
+                <label for="year" class="block text-sm font-bold text-gray-200 mb-1">Year of Study</label>
+                <div class="form-group">
+                    <select id="year" name="entry.852834309" required
+                           class="w-full px-4 py-3 border-2 border-gray-600 rounded-xl bg-gray-700 text-white focus:ring-coca-red focus:border-coca-red transition duration-150">
+                        <option value="" disabled selected>Select Academic Year</option>
+                        <option value="1:1">1:1</option>
+                        <option value="1:2">1:2</option>
+                        <option value="2:1">2:1</option>
+                        <option value="2:2">2:2</option>
+                        <option value="3:1">3:1</option>
+                        <option value="3:2">3:2</option>
+                        <option value="4:1">4:1</option>
+                        <option value="4:2">4:2</option>
+                    </select>
+                </div>
+            </fieldset>
+
+            
+            <!-- Field 6: Favorite Soda (entry.232043621) - NEW SELECT FIELD WITH OPTIONS -->
+            <fieldset>
+                <label for="soda" class="block text-sm font-bold text-gray-200 mb-1 flex items-center">
+                    <span class="mr-2 text-xl">🥤</span> Favorite Soda
+                </label>
+                <div class="form-group">
+                    <select id="soda" name="entry.232043621" required
+                           class="w-full px-4 py-3 border-2 border-gray-600 rounded-xl bg-gray-700 text-white focus:ring-coca-red focus:border-coca-red transition duration-150">
+                        <option value="" disabled selected>Choose your favorite fizzy drink</option>
+                        <option value="Coca-Cola">Coca-Cola</option>
+                        <option value="Fanta">Fanta</option>
+                        <option value="Sprite">Sprite</option>
+                        <option value="Pepsi">Pepsi</option>
+                        <option value="Malt">Malt</option>
+                        <option value="Other">Other / None</option>
+                    </select>
+                </div>
+            </fieldset>
+
+
+            <!-- Field 7: Feedback (entry.554440604) -->
+            <fieldset>
+                <label for="feedback" class="block text-sm font-bold text-gray-200 mb-1">Feedback</label>
+                <div class="form-group">
+                    <textarea id="feedback" name="entry.554440604" rows="4" placeholder="Your comments..."
+                              class="w-full px-4 py-3 border-2 border-gray-600 rounded-xl bg-gray-700 text-white placeholder:text-gray-400 focus:ring-coca-red focus:border-coca-red transition duration-150"></textarea>
+                </div>
+            </fieldset>
+            
+            <!-- Hidden Fields required by Google Forms -->
+            <input type="hidden" name="fvv" value="1">
+            <input type="hidden" name="fbzx" value="-6381451379414514894">
+            <input type="hidden" name="pageHistory" value="0">
+
+            <!-- Submit Button -->
+            <div class="pt-4">
+                <input class="w-full bg-coca-red text-white font-extrabold py-3 rounded-xl hover:bg-red-700 transition duration-200 cursor-pointer shadow-lg shadow-coca-red/50 transform hover:scale-[1.01] active:scale-[0.99]" 
+                       type="submit" 
+                       value="Submit">
+            </div>
+            
+        </form>
+        
+        <!-- Hidden iframe to capture submission response without redirecting the main page -->
+        <iframe name="hidden-iframe" id="hidden-iframe" style="display:none;" onload="formSubmitted()"></iframe>
+        
+        <footer class="text-center text-xs text-gray-400 mt-6" id="formFooter">
+            Powered by UCU SE Chapter
+        </footer>
+
+    </div>
+
+    <!-- Three.js Initialization Script for Technical Fizz Effect and Form Submission Handler -->
+    <script>
+        // Global variable to track if the iframe has loaded after initial page load
+        let initialIframeLoad = true;
+        
+        /**
+         * Function called when the hidden iframe loads, which happens after form submission.
+         * Hides the form and displays the success message.
+         */
+        function formSubmitted() {
+            // Ignore the initial load of the iframe which happens immediately when the page loads
+            if (initialIframeLoad) {
+                initialIframeLoad = false;
+                return;
+            }
+
+            const form = document.getElementById('registrationForm');
+            const successMessage = document.getElementById('successMessage');
+            const formHeader = document.getElementById('formHeader');
+            const formFooter = document.getElementById('formFooter');
+            
+            // Hide the form, header, and footer
+            form.classList.add('hidden');
+            formHeader.classList.add('hidden');
+            formFooter.classList.add('hidden');
+            
+            // Show the success message
+            successMessage.classList.remove('hidden');
+        }
+
+        window.onload = function() {
+            const canvas = document.getElementById('fizzCanvas');
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5;
+
+            // Particle System (Technical Fizz/Data Flow)
+            const particleCount = 200;
+            const particles = [];
+            const particleGeometry = new THREE.SphereGeometry(0.08, 8, 8);
+            
+            // Neutral silver color for a professional, non-romantic feel
+            const particleMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0xAAAAAA, // Neutral silver/white
+                transparent: true, 
+                opacity: 0.25, // Lower opacity for subtlety
+                blending: THREE.AdditiveBlending 
+            });
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = new THREE.Mesh(particleGeometry, particleMaterial);
+                
+                // Set initial random position
+                particle.position.x = (Math.random() - 0.5) * 10;
+                particle.position.y = (Math.random() - 0.5) * 10;
+                particle.position.z = (Math.random() - 0.5) * 10;
+
+                // Add a custom velocity property
+                particle.velocity = {
+                    x: (Math.random() - 0.5) * 0.005,
+                    y: 0.01 + Math.random() * 0.03, // Always move up
+                    z: (Math.random() - 0.5) * 0.005
+                };
+                
+                particles.push(particle);
+                scene.add(particle);
+            }
+
+            // Animation Loop
+            function animate() {
+                requestAnimationFrame(animate);
+
+                const boundY = 5; // Y boundary for particles to reset
+
+                particles.forEach(p => {
+                    // Update position
+                    p.position.y += p.velocity.y;
+                    p.position.x += p.velocity.x * 0.5; // Slight horizontal drift
+                    
+                    // Scale effect (subtle pulse)
+                    p.scale.setScalar(1 + Math.sin(Date.now() * 0.001 + p.position.x) * 0.1);
+
+                    // If particle floats too high, reset it to the bottom
+                    if (p.position.y > boundY) {
+                        p.position.y = -boundY;
+                        p.position.x = (Math.random() - 0.5) * 10;
+                        p.position.z = (Math.random() - 0.5) * 10;
+                    }
+                });
+
+                renderer.render(scene, camera);
+            }
+
+            // Handle resizing
+            function onWindowResize() {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+
+            window.addEventListener('resize', onWindowResize, false);
+            
+            // Add event listener for the new registration button
+            document.getElementById('newRegistrationButton').addEventListener('click', () => {
+                const form = document.getElementById('registrationForm');
+                const successMessage = document.getElementById('successMessage');
+                const formHeader = document.getElementById('formHeader');
+                const formFooter = document.getElementById('formFooter');
+                
+                // Show the form, header, and footer
+                form.classList.remove('hidden');
+                formHeader.classList.remove('hidden');
+                formFooter.classList.remove('hidden');
+                
+                // Hide the success message
+                successMessage.classList.add('hidden');
+                
+                // Reset the form fields
+                form.reset();
+            });
+            
+            // Start the animation on window load.
+            animate();
+        };
+    </script>
+</body>
+</html>
